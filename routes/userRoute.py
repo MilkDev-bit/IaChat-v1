@@ -2,7 +2,6 @@ from fastapi import APIRouter
 from services import UserService
 from dto import CreateUserDTO
 
-
 class UserRoute:
     def __init__(self, user_service: UserService):
         self.user_service = user_service
@@ -19,8 +18,13 @@ class UserRoute:
             return {"error": str(e)}
 
     async def create_user(self, request: CreateUserDTO):
-        try:
-            user = self.user_service.create_user(request.username, request.email, request.age)
+        try:            
+            user = self.user_service.create_user(
+                username=request.username,
+                email=request.email, 
+                age=request.age,
+                role=request.role
+            )
             return {"user": user}
         except Exception as e:
             print("Error en /create_user:", e)

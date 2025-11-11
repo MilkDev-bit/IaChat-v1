@@ -24,7 +24,7 @@ class ConnectionMongoStandard:
 
         username = username or os.getenv("MONGO_INITDB_ROOT_USERNAME")
         password = password or os.getenv("MONGO_INITDB_ROOT_PASSWORD")
-        auth_source = auth_source or os.getenv("ME_CONFIG_BASICAUTH_USERNAME")
+        auth_source = auth_source or os.getenv("AUTH_SOURCE", "admin")
 
         # Connect to MongoDB
         self.connection = connect(

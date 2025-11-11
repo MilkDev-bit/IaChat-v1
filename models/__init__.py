@@ -8,5 +8,6 @@ __all__ = ["User",
            "Session",
            "Conversation",
            "Message",
+           "Cotizacion",
            
            ]

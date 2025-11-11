@@ -3,21 +3,21 @@ from models.Session import Session
 from models.User import User
 from models import Message
 from dotenv import load_dotenv
-
-
-# import utuls to connection with my dn
 from database import ConnectionMongoStandard
+
 class SessionService:
     def __init__(self):
-        # Conectar a MongoDB
         self.connection = ConnectionMongoStandard()
-    def create_session(self, user_id: str, messageLocal: str):
-        # Buscar el usuario
+        
+    def create_session(self, user_id: str, messageLocal: str = None):
         try:
             user = User.objects.get(id=user_id)
-            participantLocal = "user"
-            message = Message(content=messageLocal, participant=participantLocal)
-            session = Session(user=user, messages=[message])
+            messages = []
+            if messageLocal:
+                message = Message(content=messageLocal, participant="user")
+                messages.append(message)
+                
+            session = Session(user=user, messages=messages)
             session.save()
             return session.to_dict() if hasattr(session, 'to_dict') else session.to_mongo().to_dict()
         except User.DoesNotExist:
@@ -39,7 +39,6 @@ class SessionService:
         try:
             session = Session.objects.get(id=session_id)
             data = session.to_dict() if hasattr(session, 'to_dict') else session.to_mongo().to_dict()
-            # Agregar datos completos del usuario
             if session.user:
                 data['user'] = session.user.to_dict() if hasattr(session.user, 'to_dict') else session.user.to_mongo().to_dict()
             return data
@@ -48,7 +47,7 @@ class SessionService:
         except Exception as e:
             raise Exception(f"Error getting session: {str(e)}")
 
-    def updateSession(self, session_id: str, messageLocal: str, participantLocal: str ):
+    def updateSession(self, session_id: str, messageLocal: str, participantLocal: str):
         try:
             session = Session.objects.get(id=session_id)
             if participantLocal not in ['user', 'bot']:
